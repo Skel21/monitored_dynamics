@@ -1,0 +1,71 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup emsdk
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          no-cache: true
+
+      - name: Install Eigen
+        run: sudo apt-get update && sudo apt-get install -y libeigen3-dev
+
+      - name: Setup directories
+        run: |
+          mkdir -p dist/wasm
+          mkdir -p dist/js
+          mkdir -p dist/css
+
+      - name: Build wasm
+        run: |
+          emcc --bind ./cpp/main.cpp -o ./dist/wasm/qsim.js \
+            -I /usr/include/eigen3 \
+            -s ENVIRONMENT='web' \
+            -s MODULARIZE=0 \
+            -s ALLOW_MEMORY_GROWTH=1 \
+            -s INITIAL_MEMORY=256MB \
+            -s STACK_SIZE=5MB \
+            -O3 -msimd128 -DNDEBUG
+
+      - name: Copy static files
+        run: |
+          cp -r ./web/js/* ./dist/js/
+          cp ./web/index.html ./dist/
+
+      - name: Build tailwindcss
+        uses: ZoeyVid/tailwindcss-update@main
+        with:
+          input: ./web/css/style.css
+          output: ./dist/css/style.css
+          params: "--minify"
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

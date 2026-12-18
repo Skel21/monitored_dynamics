@@ -1,0 +1,5 @@
+compile_local.sh
+main
+compile.sh
+run.sh
+dist/**/*

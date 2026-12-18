@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gravner-Griffeath Snowflake Simulation</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body class="bg-neutral-900 text-neutral-300 antialiased">
+    
+
+    <!-- Simulation Section -->
+    <div class="bg-transparent py-8 border-t border-neutral-800">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-light tracking-tight text-neutral-50">Interactive Simulation</h2>
+            <p class="text-neutral-500 mt-2">Parameters</p>
+        </div>
+        
+        <div class="flex flex-col md:flex-row">
+            <!-- Simulation Canvas -->
+            <div class="flex-1 flex items-center justify-center p-8">
+                <div id="plot" class="w-[min(90vw,90vh)] h-96"></div>
+            </div>
+
+            <!-- Sidebar Controls -->
+            <div class="w-full lg:w-80 xl:w-96 bg-neutral-800 border-l border-neutral-800 overflow-y-auto p-4 space-y-5">
+                <div class="text-lg font-light flex justify-center items-center flex-col">
+                    <h2 class="text-neutral-50">Controls</h2>
+                    <button id="play-pause-button" class="material-icons text-3xl text-neutral-500 hover:text-neutral-300 transition-colors duration-300" onclick="play_pause()">pause</button>
+                </div>
+
+                <div class="space-y-5 text-xs">
+                    <!-- Number of qbits slider -->
+                    <div class="space-y-1.5">
+                        <label for="qbits-number" class="flex items-center justify-between text-neutral-400">
+                            <span class="group relative cursor-help">
+                                Qbits number
+                                <span class="invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 text-xs bg-neutral-700 text-neutral-100 rounded-lg whitespace-nowrap border border-neutral-600 z-10">
+                                    Number of qbits
+                                </span>
+                            </span>
+                            <span id="qbits-number-output" class="text-neutral-500"></span>
+                        </label>
+                        <input type="range" class="w-full h-1.5 bg-neutral-700 rounded-lg appearance-none cursor-pointer" id="qbits-number" min="2" max="22" step="2" oninput="set_qbit_number(this.value)" onchange="set_qbit_number(this.value)">
+                    </div>
+
+                    <!-- Measurement probability slider -->
+                    <div class="space-y-1.5">
+                        <label for="p-measure" class="flex items-center justify-between text-neutral-400">
+                            <span class="group relative cursor-help">
+                                p
+                                <span class="invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 text-xs bg-neutral-700 text-neutral-100 rounded-lg whitespace-nowrap border border-neutral-600 z-10">
+                                    Measurement_probability
+                                </span>
+                            </span>
+                            <span id="p-measure-output" class="text-neutral-500"></span>
+                        </label>
+                        <input type="range" class="w-full h-1.5 bg-neutral-700 rounded-lg appearance-none cursor-pointer" id="p-measure" min="0.0" max="1.0" step="0.01" oninput="set_p_measure(this.value)" onchange="set_p_measure(this.value)">
+                    </div>
+
+                    <!-- Number of instances -->
+                    <div class="space-y-1.5">
+                        <label for="nof-instances" class="flex items-center justify-between text-neutral-400">
+                            <span class="group relative cursor-help">
+                                Number of instances
+                                <span class="invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 text-xs bg-neutral-700 text-neutral-100 rounded-lg whitespace-nowrap border border-neutral-600 z-10">
+                                    Instances to average over
+                                </span>
+                            </span>
+                            <span id="nof-instances-output" class="text-neutral-500"></span>
+                        </label>
+                        <input type="range" class="w-full h-1.5 bg-neutral-700 rounded-lg appearance-none cursor-pointer" id="nof-instances" min="1" max="20" step="1" oninput="set_instances(this.value)" onchange="set_instances(this.value)">
+                    </div>
+
+                    <!-- Reset Button -->
+                    <div class="pt-3 pb-4 border-t border-neutral-700 mt-5">
+                        <button onclick="reset()" class="w-full bg-transparent border border-neutral-600 hover:border-neutral-500 hover:bg-neutral-700 text-neutral-400 font-light py-2.5 px-4 rounded transition-all duration-300 text-xs">
+                            Reset System
+                        </button>
+                    </div>
+
+                    <!-- Quench Button -->
+                    <div class="pt-3 pb-4 border-t border-neutral-700 mt-5">
+                        <button onclick="quench()" class="w-full bg-transparent border border-neutral-600 hover:border-neutral-500 hover:bg-neutral-700 text-neutral-400 font-light py-2.5 px-4 rounded transition-all duration-300 text-xs">
+                            Quench System
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.plot.ly/plotly-4.1.1.min.js" charset="utf-8"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <script src="wasm/qsim.js"></script>
+    <script src="js/simulation.js"></script>
+</body>
+</html>

@@ -1,11 +1,13 @@
 #include "./src/params.h"
 #include "./src/trajectory.h"
+#include "./src/clifford.h"
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten/bind.h>
 #endif
 #include <vector>
 
+template <typename Traj>
 class Simulation {
 public:
     Simulation(int n, double p_measure, int instances, int seed)
@@ -23,12 +25,7 @@ public:
 
     double mean_entropy() {
         double m = 0;
-        for (auto& t : trajs) m += t.bipartite_entanglement_entropy();
-        return m / trajs.size();
-    }
-    double mean_renyi2() {
-        double m = 0;
-        for (auto& t : trajs) m += t.renyi2_entropy();
+        for (auto& t : trajs) m += t.entanglement_entropy();
         return m / trajs.size();
     }
 
@@ -51,7 +48,7 @@ public:
 
 private:
     Params p;                       // declared before trajs: trajectories hold a reference
-    std::vector<Trajectory> trajs;
+    std::vector<Traj> trajs;
 };
 
 #ifdef __EMSCRIPTEN__
@@ -63,7 +60,6 @@ EMSCRIPTEN_BINDINGS(sim) {
         .function("reset", &Simulation::reset)
         .function("quench", &Simulation::quench)
         .function("mean_entropy", &Simulation::mean_entropy)
-        .function("mean_renyi2", &Simulation::mean_renyi2)
         .function("run", &Simulation::run)
         .function("set_p_measure", &Simulation::set_p_measure)
         .function("reconfigure", &Simulation::reconfigure);
@@ -73,7 +69,7 @@ EMSCRIPTEN_BINDINGS(sim) {
 #ifndef __EMSCRIPTEN__
 #include <iostream>
 int main() {
-    Simulation sim(12, 0.1, 5, 1234);
+    Simulation<TrajectoryClifford> sim(250, 0.5, 100, 1234);
     for (int l = 0; l < 20; l++) { sim.step(); sim.step(); std::cout << sim.mean_entropy() << "\n"; }
 }
 #endif

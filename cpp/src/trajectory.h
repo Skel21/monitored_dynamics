@@ -10,9 +10,9 @@
 #include <vector>
 #include <algorithm>
 
+
 using Eigen::Index;
 using State = Eigen::VectorXcd;
-
 
 
 
@@ -24,14 +24,12 @@ public:
     void step();
     void reset();
     void quench();
-    double bipartite_entanglement_entropy();
-    double renyi2_entropy();
-
+    double entanglement_entropy();
 
 private:
     Eigen::Matrix4cd haar4();
     State random_product_state();
-    void apply_brick(bool);
+    void apply_brick();
     int measure_Z(int);
 
     const Params& p;
@@ -44,12 +42,13 @@ private:
 
 
 void Trajectory::step() {
-    apply_brick(odd);
+    apply_brick();
     odd = !odd;
     for (int qbit = 0; qbit < p.n; qbit++) {
         if (std::bernoulli_distribution(p.p_measure)(rng)) measure_Z(qbit);
     }
 }
+
 
 void Trajectory::reset() {
     psi = random_product_state();
@@ -74,6 +73,7 @@ Eigen::Matrix4cd Trajectory::haar4() {
     return Q;
 }
 
+
 State Trajectory::random_product_state() {
     State _psi = State::Ones(1);
     for (int i = 0; i < p.n; i++) {
@@ -96,7 +96,7 @@ void apply_gate(State& psi, const Eigen::Matrix4cd& U, int n, int q) {
 }
 
 
-void Trajectory::apply_brick(bool odd) {
+void Trajectory::apply_brick() {
     for (int q = static_cast<int>(odd); q < p.n - 1; q += 2) {
         Eigen::Matrix4cd H = haar4();
         apply_gate(psi, H, p.n, q);
@@ -125,26 +125,6 @@ int Trajectory::measure_Z(int q) {
 }
 
 
-double Trajectory::bipartite_entanglement_entropy() {
-    const int cut = p.n / 2;
-    const Index A_size = Index(1) << cut;
-    const Index B_size = Index(1) << (p.n - cut);
-
-    using RowMat = Eigen::Matrix<std::complex<double>, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>;
-    Eigen::MatrixXcd Psi = Eigen::Map<const RowMat>(psi.data(), A_size, B_size);  // no / or %
-
-    Eigen::BDCSVD<Eigen::MatrixXcd> svd(Psi);   // no U/V requested -> singular values only
-    const auto& s = svd.singularValues();       // descending
-
-    double entropy = 0.0;
-    for (Index j = 0; j < s.size(); ++j) {
-        const double l = s(j) * s(j);
-        if (l > 1e-15) entropy -= l * std::log(l);
-    }
-    return entropy;
-}
-
-
 void Trajectory::quench() {
     for (int qbit = 0; qbit < p.n; qbit++) {
         measure_Z(qbit);
@@ -152,7 +132,7 @@ void Trajectory::quench() {
 }
 
 
-double Trajectory::renyi2_entropy() {
+double Trajectory::entanglement_entropy() {
     const int cut = p.n / 2;
     const Index A_size = Index(1) << cut;
     const Index B_size = Index(1) << (p.n - cut);
@@ -170,6 +150,5 @@ double Trajectory::renyi2_entropy() {
     }
     return -std::log(purity);
 }
-
 
 #endif

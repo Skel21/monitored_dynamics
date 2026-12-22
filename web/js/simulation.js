@@ -10,7 +10,7 @@ const layout = {
     font: { color: "#d4d4d4" },
 };
 
-const N_MAX = 22;            // memory grows as 2^n per instance
+const N_MAX = 1000;            // memory grows as 2^n per instance
 const SEED = 1234;
 
 const nInput = $("#qbits-number");
@@ -90,9 +90,9 @@ function loop() {
 }
 
 Module.onRuntimeInitialized = () => {
-    nInput.val(12);        nOutput.text(12);
-    pInput.val(0.1);       pOutput.text(0.1);
-    instInput.val(5);      instOutput.text(5);
+    nInput.val(100);        nOutput.text(100);
+    pInput.val(0.0);       pOutput.text(0.0);
+    instInput.val(100);      instOutput.text(100);
 
     rebuild();
     requestAnimationFrame(loop);

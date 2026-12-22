@@ -52,17 +52,19 @@ private:
 };
 
 #ifdef __EMSCRIPTEN__
+using CliffordSim = Simulation<TrajectoryClifford>;
+
 EMSCRIPTEN_BINDINGS(sim) {
     emscripten::register_vector<double>("VectorDouble");
-    emscripten::class_<Simulation>("Simulation")
+    emscripten::class_<CliffordSim>("Simulation")
         .constructor<int, double, int, int>()
-        .function("step", &Simulation::step)
-        .function("reset", &Simulation::reset)
-        .function("quench", &Simulation::quench)
-        .function("mean_entropy", &Simulation::mean_entropy)
-        .function("run", &Simulation::run)
-        .function("set_p_measure", &Simulation::set_p_measure)
-        .function("reconfigure", &Simulation::reconfigure);
+        .function("step", &CliffordSim::step)
+        .function("reset", &CliffordSim::reset)
+        .function("quench", &CliffordSim::quench)
+        .function("mean_entropy", &CliffordSim::mean_entropy)
+        .function("run", &CliffordSim::run)
+        .function("set_p_measure", &CliffordSim::set_p_measure)
+        .function("reconfigure", &CliffordSim::reconfigure);
 }
 #endif
 

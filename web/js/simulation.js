@@ -78,7 +78,7 @@ function loop() {
     if (!isPaused && sim) {
         sim.step();
         sim.step();                       // two layers = one full brickwork period
-        series.push(sim.mean_renyi2());
+        series.push(sim.mean_entropy());
         Plotly.react("plot", [{x: series.map((_, i) => i + 1), y: series, mode: "lines+markers" }], {
             xaxis: { title: "time step" },
             yaxis: { title: "mean S" },

@@ -162,21 +162,21 @@ function fit_all() {
         x: series.map((_, i) => i),
         y: pred_linear,
         mode: "lines",
-        line: { color: "#ff2929", width: 0.5 },
+        line: { color: "#ff2929", width: 0.75 },
         zorder: 1,
         name: "f(x)=a*x fit",
     }, {
         x: series.map((_, i) => i),
         y: pred_log,
         mode: "lines",
-        line: { color: "#3dff27", width: 0.5 },
+        line: { color: "#3dff27", width: 0.75 },
         zorder: 1,
         name: "f(x)=a*log(x) fit",
     }, {
         x: series.map((_, i) => i),
         y: pred_const,
         mode: "lines",
-        line: { color: "#fff822", width: 0.5 },
+        line: { color: "#fff822", width: 0.75 },
         zorder: 1,
         name: "f(x)=a (constant) fit",
         visible: "legendonly",
@@ -228,4 +228,4 @@ function populatePresets() {
 
 // ---------- start ----------
 populatePresets();
-set_params(100, 100, 0, 1);
+set_params(100, 100, 0, 3);

@@ -138,14 +138,14 @@ double Trajectory::entanglement_entropy() {
     const Index B_size = Index(1) << (p.n - cut);
 
     using RowMat = Eigen::Matrix<std::complex<double>, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>;
-    Eigen::Map<const RowMat> Psi(psi.data(), A_size, B_size);   // no copy
+    Eigen::Map<const RowMat> Psi(psi.data(), A_size, B_size);
 
     double purity;
     if (A_size <= B_size) {
-        Eigen::MatrixXcd rho = Psi * Psi.adjoint();   // A x A
+        Eigen::MatrixXcd rho = Psi * Psi.adjoint();
         purity = rho.squaredNorm();
     } else {
-        Eigen::MatrixXcd rho = Psi.adjoint() * Psi;   // B x B
+        Eigen::MatrixXcd rho = Psi.adjoint() * Psi;
         purity = rho.squaredNorm();
     }
     return -std::log(purity);

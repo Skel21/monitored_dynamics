@@ -84,7 +84,7 @@ Pauli2 apply_gate_pauli2(int gate, Pauli2 p) {
 Clifford2 apply_gate_c2(int gate, Clifford2 u) {
     for (Pauli2& row : u) {
         row = apply_gate_pauli2(gate, row);
-        row.q0.sign *= row.q1.sign;   // move q1's sign onto q0
+        row.q0.sign *= row.q1.sign;
         row.q1.sign = 1;
     }
     return u;
@@ -123,7 +123,7 @@ inline std::vector<Entry> build_table() {
         q.pop();
 
         Clifford2 cur = table[idx].key;
-        Word cur_word = table[idx].word; // copy, not reference
+        Word cur_word = table[idx].word;
 
         for (int g = 0; g < 6; ++g) {
             Clifford2 next = apply_gate_c2(g, cur);
@@ -141,7 +141,7 @@ inline std::vector<Entry> build_table() {
 
 
 inline const std::vector<Entry>& clifford_table() {
-    static const std::vector<Entry> table = build_table();  // runs only once
+    static const std::vector<Entry> table = build_table();
     return table;
 }
 
@@ -149,9 +149,9 @@ inline const std::vector<Entry>& clifford_table() {
 class CliffordGenerator {
 public:
     CliffordGenerator(std::mt19937_64& _rng)
-        : rng(_rng), distr(0, clifford_table().size() - 1) {}  // note the -1
+        : rng(_rng), distr(0, clifford_table().size() - 1) {}
 
-    const Word& draw_random() {   // reference, so no string copy
+    const Word& draw_random() {
         return clifford_table()[distr(rng)].word;
     }
 

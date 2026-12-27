@@ -1,18 +1,27 @@
-// ---------- state ----------
-let sim = null;
-let isPaused = false;
-let rebuildTimer = null;
-
-let series = [], xs = [];
-const layout = {
-    xaxis: { title: "time step" }, yaxis: { title: "S" },
-    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-    font: { color: "#d4d4d4" },
+// ---------- plot settings ----------
+const axisStyle = {
+    showline: true,
+    mirror: true,
+    linecolor: "#525252",
+    gridcolor: "#333333",
+    zeroline: false,
+    ticks: "outside",
+    tickcolor: "#525252",
 };
 
-const N_MAX = 1000;            // memory grows as 2^n per instance
-const SEED = 1234;
+const layout = {
+    xaxis: { ...axisStyle, title: { text: "time step" } },
+    yaxis: { ...axisStyle, title: { text: "mean entanglement entropy S" }, rangemode: "tozero" },
+    paper_bgcolor: "rgba(0,0,0,0)",
+    plot_bgcolor: "#1f1f1f",
+    font: { family: "Inter, sans-serif", color: "#d4d4d4", size: 13 },
+    margin: { l: 70, r: 20, t: 20, b: 60 },
+    uirevision: "keep",
+};
 
+const config = { responsive: true, displayModeBar: false };
+
+// ---------- page elements ----------
 const nInput = $("#qbits-number");
 const nOutput = $("#qbits-number-output");
 const pInput = $("#p-measure");
@@ -21,80 +30,72 @@ const instInput = $("#nof-instances");
 const instOutput = $("#nof-instances-output");
 const playPauseButton = $("#play-pause-button");
 
-function currentParams() {
-    return {
-        n: Math.min(Math.max(parseInt(nInput.val()), 2), N_MAX),
-        p: parseFloat(pInput.val()),
-        inst: Math.max(parseInt(instInput.val()), 1),
-    };
-}
+
+const worker = new Worker("js/worker.js");
+let series = [], gen = 0, dirty = false, isPaused = false, rebuildTimer = null;
+
+worker.onmessage = ({ data }) => {
+    if (data.gen !== gen) return;
+    series.push(data.S);
+    dirty = true;
+};
+
 
 function rebuild() {
-    const { n, p, inst } = currentParams();
-    if (sim) sim.delete();               // embind objects are not garbage collected
-    sim = new Module.Simulation(n, p, inst, SEED);
     series = [];
+    dirty = true;
+    worker.postMessage({ type: "rebuild", gen: ++gen, params: {
+        n: parseInt(nInput.val()),
+        p: parseFloat(pInput.val()),
+        inst: parseInt(instInput.val()),
+    }});
 }
 
 function scheduleRebuild() {
     clearTimeout(rebuildTimer);
-    rebuildTimer = setTimeout(() => { if (sim) rebuild(); }, 200);
+    rebuildTimer = setTimeout(rebuild, 200);
 }
 
-function set_qbit_number(v) {
-    nOutput.text(v);
-    scheduleRebuild();
-}
-
-function set_instances(v) {
-    instOutput.text(v);
-    scheduleRebuild();
-}
+function set_qbit_number(v) { nOutput.text(v); scheduleRebuild(); }
+function set_instances(v)   { instOutput.text(v); scheduleRebuild(); }
 
 function set_p_measure(v) {
     pOutput.text(v);
-    if (!sim) return;
-    sim.set_p_measure(parseFloat(v));    // same states keep evolving
+    worker.postMessage({ type: "p", p: parseFloat(v) });
 }
 
 function reset() {
-    if (!sim) return;
-    sim.reset();
     series = [];
+    dirty = true;
+    worker.postMessage({ type: "reset", gen: ++gen });
 }
 
 function quench() {
-    if (!sim) return;
-    sim.quench();
+    worker.postMessage({ type: "quench" });
 }
 
 function play_pause() {
     isPaused = !isPaused;
     playPauseButton.text(isPaused ? "play_arrow" : "pause");
+    worker.postMessage({ type: "pause", paused: isPaused });
 }
 
-function loop() {
-    requestAnimationFrame(loop);
-    if (!isPaused && sim) {
-        sim.step();
-        sim.step();                       // two layers = one full brickwork period
-        series.push(sim.mean_entropy());
-        Plotly.react("plot", [{x: series.map((_, i) => i + 1), y: series, mode: "lines+markers" }], {
-            xaxis: { title: "time step" },
-            yaxis: { title: "mean S" },
-            paper_bgcolor: "rgba(0,0,0,0)",
-            plot_bgcolor: "rgba(0,0,0,0)",
-            font: { color: "#d4d4d4" },
-        });
-    }
+
+function draw() {
+    requestAnimationFrame(draw);
+    if (!dirty) return;
+    dirty = false;
+    Plotly.react("plot", [{
+        x: series.map((_, i) => i + 1),
+        y: series,
+        mode: "lines",
+        line: { color: "#22d3ee", width: 2 },
+    }], layout, config);
 }
 
-Module.onRuntimeInitialized = () => {
-    nInput.val(100);        nOutput.text(100);
-    pInput.val(0.0);       pOutput.text(0.0);
-    instInput.val(100);      instOutput.text(100);
-
-    rebuild();
-    requestAnimationFrame(loop);
-    console.log("WASM Module Loaded");
-};
+// ---------- start ----------
+nInput.val(100);    nOutput.text(100);
+pInput.val(0);      pOutput.text(0);
+instInput.val(100); instOutput.text(100);
+rebuild();
+draw();

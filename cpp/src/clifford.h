@@ -156,7 +156,6 @@ struct Tableau {
         }
     }
 
-    // Entropy (in bits) of qubits [0, n/2): rank_GF2(stabilizers restricted to A) - |A|
     double entanglement_entropy() const {
         const int cut = n / 2;
         vector<vector<bool>> m(n, vector<bool>(2 * cut, false));
@@ -172,7 +171,7 @@ struct Tableau {
         for (int col = 0; col < 2 * cut && rank < n; col++) {
             int pivot = rank;
             while (pivot < n && !m[pivot][col]) pivot++;
-            if (pivot == n) continue;  // no pivot in this column
+            if (pivot == n) continue;
 
             std::swap(m[rank], m[pivot]);
             for (int row = rank + 1; row < n; row++) {

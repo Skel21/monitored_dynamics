@@ -54,7 +54,7 @@ const presets = [
 ]
 
 
-let series = [0.0], gen = 0, dirty = false, isPaused = false, rebuildTimer = null, rateTimer = null;
+let series = [0.0], gen = 0, dirty = false, isPaused = true, rebuildTimer = null, rateTimer = null;
 
 worker.onmessage = ({ data }) => {
     if (data.gen !== gen) return;

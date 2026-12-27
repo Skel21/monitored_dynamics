@@ -1,4 +1,4 @@
-let sim = null, ready = false, paused = false, params = null, gen = 0, maxRate = 1000;
+let sim = null, ready = false, paused = true, params = null, gen = 0, maxRate = 1000;
 
 var Module = {
     locateFile: f => "../wasm/" + f,

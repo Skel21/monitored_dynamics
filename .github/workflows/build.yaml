@@ -43,6 +43,15 @@ jobs:
             -s STACK_SIZE=5MB \
             -O3 -msimd128 -DNDEBUG -DEIGEN_STACK_ALLOCATION_LIMIT=0
 
+      - name: Install Pandoc
+        run: sudo apt-get install -y pandoc
+
+      - name: Convert markdown to HTML
+        run: |
+          pandoc ./web/DESCRIPTION.md -o ./dist/description.html \
+            --mathjax \
+            --wrap=preserve
+
       - name: Copy static files
         run: |
           cp -r ./web/js/* ./dist/js/

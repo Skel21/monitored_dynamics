@@ -34,6 +34,26 @@ const playPauseButton = $("#play-pause-button");
 
 
 const worker = new Worker("js/worker.js");
+
+
+function set_params(n, inst, p, rate) {
+    nInput.val(n);    nOutput.text(n);
+    pInput.val(p);      pOutput.text(p);
+    instInput.val(inst); instOutput.text(inst);
+    rateInput.val(rate); rateOutput.text(rate);
+    setRate();
+    rebuild();
+    draw();
+}
+
+
+const presets = [
+    {"name": "volume law entanglement", n: 200, inst: 50, rate: 5, p: 0.05},
+    {"name": "critical behavior",       n: 200, inst: 50, rate: 5, p: 0.16},
+    {"name": "are law entanglement",    n: 200, inst: 50, rate: 5, p: 0.3},
+]
+
+
 let series = [0.0], gen = 0, dirty = false, isPaused = false, rebuildTimer = null, rateTimer = null;
 
 worker.onmessage = ({ data }) => {
@@ -102,19 +122,110 @@ function draw() {
     requestAnimationFrame(draw);
     if (!dirty) return;
     dirty = false;
-    Plotly.react("plot", [{
+    data_curve = [{
         x: series.map((_, i) => i),
         y: series,
-        mode: "lines",
+        mode: "lines+markers",
         line: { color: "#22d3ee", width: 2 },
-    }], layout, config);
+        name: "simulation",
+    }];
+    fit_curves = fit_all();
+
+    Plotly.react("plot", data_curve.concat(fit_curves), layout, config);
+
 }
 
+
+
+function linearRegression(x, y) {
+  let num = 0;
+  let den = 0;
+
+  for (let i = 0; i < x.length; i++) {
+    num += x[i] * y[i];
+    den += x[i] * x[i];
+  }
+
+  return num / den;
+}
+
+function average(arr) {
+    return arr.reduce((a, b) => a + b) / arr.length;
+}
+
+function fit_all() {
+    let pred_linear = fit_linear();
+    let pred_log = fit_log();
+    let pred_const = fit_const();
+
+    return [{
+        x: series.map((_, i) => i),
+        y: pred_linear,
+        mode: "lines",
+        line: { color: "#ff2929", width: 0.5 },
+        zorder: 1,
+        name: "f(x)=a*x fit",
+    }, {
+        x: series.map((_, i) => i),
+        y: pred_log,
+        mode: "lines",
+        line: { color: "#3dff27", width: 0.5 },
+        zorder: 1,
+        name: "f(x)=a*log(x) fit",
+    }, {
+        x: series.map((_, i) => i),
+        y: pred_const,
+        mode: "lines",
+        line: { color: "#fff822", width: 0.5 },
+        zorder: 1,
+        name: "f(x)=a (constant) fit",
+        visible: "legendonly",
+    }];
+}
+
+function fit_linear() {
+    let x = series.map((_, i) => i);
+    let y = series;
+    let coef = linearRegression(x, y);
+    return x.map((n) => coef * n);
+}
+
+function fit_log() {
+    let x = series.map((_, i) => i + 1);
+    let y = series;
+    let coef = linearRegression(x.map(Math.log), y);
+    return x.map((n) => coef * Math.log(n));
+}
+
+function fit_const() {
+    let y = series;
+    return Array(y.length).fill(average(y));
+}
+
+
+function populatePresets() {
+    const presetContainer = $("#preset-container");
+    
+    let html = '<select id="preset-select" class="w-full bg-gray-700 text-white p-3 rounded-lg">';
+    html += '<option value="-1">-- Select a Preset --</option>';
+    
+    for (let i = 0; i < presets.length; i++) {
+        html += `<option value="${i}">${presets[i].name}</option>`;
+    }
+    
+    html += '</select>';
+
+    presetContainer.html(html);
+    
+    $("#preset-select").on("change", function() {
+        const index = parseInt($(this).val());
+        if (index >= 0) {
+            set_params(presets[index].n, presets[index].inst, presets[index].p, presets[index].rate)
+        }
+    });
+}
+
+
 // ---------- start ----------
-nInput.val(100);    nOutput.text(100);
-pInput.val(0);      pOutput.text(0);
-instInput.val(100); instOutput.text(100);
-rateInput.val(1); rateOutput.text(1);
-setRate();
-rebuild();
-draw();
+populatePresets();
+set_params(100, 100, 0, 1);

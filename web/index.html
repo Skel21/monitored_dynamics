@@ -36,9 +36,9 @@
                     <div class="space-y-1.5">
                         <label for="qbits-number" class="flex items-center justify-between text-neutral-400">
                             <span class="group relative cursor-help">
-                                Qbits number
+                                Qubits number in a circuit
                                 <span class="invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 text-xs bg-neutral-700 text-neutral-100 rounded-lg whitespace-nowrap border border-neutral-600 z-10">
-                                    Number of qbits
+                                    Qubits number in a circuit
                                 </span>
                             </span>
                             <span id="qbits-number-output" class="text-neutral-500"></span>
@@ -50,9 +50,9 @@
                     <div class="space-y-1.5">
                         <label for="p-measure" class="flex items-center justify-between text-neutral-400">
                             <span class="group relative cursor-help">
-                                p
+                                Measurement probability
                                 <span class="invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 text-xs bg-neutral-700 text-neutral-100 rounded-lg whitespace-nowrap border border-neutral-600 z-10">
-                                    Measurement_probability
+                                    Measurement probability
                                 </span>
                             </span>
                             <span id="p-measure-output" class="text-neutral-500"></span>
@@ -66,12 +66,26 @@
                             <span class="group relative cursor-help">
                                 Number of instances
                                 <span class="invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 text-xs bg-neutral-700 text-neutral-100 rounded-lg whitespace-nowrap border border-neutral-600 z-10">
-                                    Instances to average over
+                                    Number of instances
                                 </span>
                             </span>
                             <span id="nof-instances-output" class="text-neutral-500"></span>
                         </label>
                         <input type="range" class="w-full h-1.5 bg-neutral-700 rounded-lg appearance-none cursor-pointer" id="nof-instances" min="1" max="100" step="1" oninput="set_instances(this.value)" onchange="set_instances(this.value)">
+                    </div>
+
+                    <!-- Simulation speed -->
+                    <div class="space-y-1.5">
+                        <label for="rate" class="flex items-center justify-between text-neutral-400">
+                            <span class="group relative cursor-help">
+                                Max time steps per second
+                                <span class="invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 text-xs bg-neutral-700 text-neutral-100 rounded-lg whitespace-nowrap border border-neutral-600 z-10">
+                                    Max time steps per second
+                                </span>
+                            </span>
+                            <span id="rate-output" class="text-neutral-500"></span>
+                        </label>
+                        <input type="range" class="w-full h-1.5 bg-neutral-700 rounded-lg appearance-none cursor-pointer" id="rate" min="0.5" max="50" step="0.5" oninput="set_rate(this.value)" onchange="set_rate(this.value)">
                     </div>
 
                     <!-- Reset Button -->

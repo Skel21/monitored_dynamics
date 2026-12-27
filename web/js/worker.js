@@ -1,4 +1,4 @@
-let sim = null, ready = false, paused = false, params = null, gen = 0;
+let sim = null, ready = false, paused = false, params = null, gen = 0, maxRate = 1000;
 
 var Module = {
     locateFile: f => "../wasm/" + f,
@@ -19,13 +19,16 @@ onmessage = ({ data: m }) => {
     if (m.type === "reset" && sim)  sim.reset();
     if (m.type === "quench" && sim) sim.quench();
     if (m.type === "pause")   paused = m.paused;
+    if (m.type === "rate") maxRate = m.rate;
 };
 
 function tick() {
+    const start = performance.now();
     if (sim && !paused) {
         sim.step();
         sim.step();
         postMessage({ gen, S: sim.mean_entropy() });
     }
-    setTimeout(tick, 16);
+    const elapsed = performance.now() - start;
+    setTimeout(tick, Math.max(0, 1000 / maxRate - elapsed));
 }

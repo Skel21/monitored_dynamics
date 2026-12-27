@@ -28,11 +28,13 @@ const pInput = $("#p-measure");
 const pOutput = $("#p-measure-output");
 const instInput = $("#nof-instances");
 const instOutput = $("#nof-instances-output");
+const rateInput = $("#rate");
+const rateOutput = $("#rate-output");
 const playPauseButton = $("#play-pause-button");
 
 
 const worker = new Worker("js/worker.js");
-let series = [], gen = 0, dirty = false, isPaused = false, rebuildTimer = null;
+let series = [0.0], gen = 0, dirty = false, isPaused = false, rebuildTimer = null, rateTimer = null;
 
 worker.onmessage = ({ data }) => {
     if (data.gen !== gen) return;
@@ -42,7 +44,7 @@ worker.onmessage = ({ data }) => {
 
 
 function rebuild() {
-    series = [];
+    series = [0.0];
     dirty = true;
     worker.postMessage({ type: "rebuild", gen: ++gen, params: {
         n: parseInt(nInput.val()),
@@ -59,18 +61,33 @@ function scheduleRebuild() {
 function set_qbit_number(v) { nOutput.text(v); scheduleRebuild(); }
 function set_instances(v)   { instOutput.text(v); scheduleRebuild(); }
 
+
+function setRate() {
+    worker.postMessage({ type: "rate", rate: parseFloat(rateInput.val()) });
+} 
+
+
+function scheduleSetRate() {
+    clearTimeout(rateTimer);
+    rateTimer = setTimeout(setRate, 200);
+}
+
+
+function set_rate(v) { rateOutput.text(v); scheduleSetRate(); }
+
 function set_p_measure(v) {
     pOutput.text(v);
     worker.postMessage({ type: "p", p: parseFloat(v) });
 }
 
 function reset() {
-    series = [];
+    series = [0.0];
     dirty = true;
     worker.postMessage({ type: "reset", gen: ++gen });
 }
 
 function quench() {
+    series.push(0.0);
     worker.postMessage({ type: "quench" });
 }
 
@@ -86,7 +103,7 @@ function draw() {
     if (!dirty) return;
     dirty = false;
     Plotly.react("plot", [{
-        x: series.map((_, i) => i + 1),
+        x: series.map((_, i) => i),
         y: series,
         mode: "lines",
         line: { color: "#22d3ee", width: 2 },
@@ -97,5 +114,7 @@ function draw() {
 nInput.val(100);    nOutput.text(100);
 pInput.val(0);      pOutput.text(0);
 instInput.val(100); instOutput.text(100);
+rateInput.val(1); rateOutput.text(1);
+setRate();
 rebuild();
 draw();
